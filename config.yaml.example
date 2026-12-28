@@ -8,12 +8,13 @@
 #
 # {host} steht für den Rechner, auf dem das Dashboard läuft. Die Links zeigen dann
 # auf den Namen, unter dem das Dashboard geöffnet wurde (z. B. raspi500.local).
+# Die HTTPS-Ports (bisheriger Port + 10000) stellt der Caddy aus makerspace-verwaltung/https bereit.
 # Für Services auf anderen Rechnern deren Adresse eintragen, z. B. "http://drucker.local:80".
 
 services:
   # ===== PROJECTS =====
   - name: "Lagerverwaltung"
-    url: "https://{host}:5000"
+    url: "https://{host}:15000"
     icon: "inventory"
     category: "Projects"
     description: "Zentrale Lagerverwaltungs-App"
@@ -21,14 +22,14 @@ services:
     tags: ["flask", "inventory", "production"]
     
   - name: "Makerspace Logger"
-    url: "http://{host}:8080"
+    url: "https://{host}:18080"
     icon: "makerspace"
     category: "Projects"
     description: "RFID Machine Logger"
     tags: ["flask", "esp32", "rfid"]
     
   - name: "Repair Cafe"
-    url: "http://{host}:5002"
+    url: "https://{host}:15002"
     icon: "spool"
     category: "Projects"
     description: "Repair Cafe Management"
@@ -77,7 +78,7 @@ services:
     tags: ["cockpit", "admin", "monitoring"]
 
   - name: "Pi500 Status"
-    url: "http://{host}:9100"
+    url: "https://{host}:19100"
     icon: "raspberry"
     category: "Monitoring"
     description: "Pi500 System Metrics"
