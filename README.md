@@ -92,10 +92,15 @@ dashboard:
 
 ### **Adressen der Services:**
 
-- **Gleicher Rechner:** `{host}` verwenden, z. B. `http://{host}:8080`. Die Links zeigen auf den
-  Namen, unter dem das Dashboard geöffnet wurde: Wer `http://raspi500.local:8050` aufruft, landet
-  bei `http://raspi500.local:8080`. Die Health Checks laufen über `127.0.0.1`.
+- **Gleicher Rechner:** `{host}` verwenden, z. B. `https://{host}:18080`. Die Links zeigen auf den
+  Namen, unter dem das Dashboard geöffnet wurde: Wer `https://raspi500.local` aufruft, landet
+  bei `https://raspi500.local:18080`. Die Health Checks laufen über `127.0.0.1`.
 - **Anderer Rechner:** dessen Adresse fest eintragen, z. B. `http://drucker.local`.
+
+- **HTTPS:** Das Dashboard selbst spricht nur HTTP auf Port 8050. Für HTTPS steht ein Caddy davor, siehe
+  `https/` in [makerspace-verwaltung](https://github.com/robotfreak/makerspace-verwaltung).
+  Dort gilt: HTTPS-Port = bisheriger Port + 10000. Ohne Caddy die Dienste mit `http://` und ihrem
+  eigenen Port eintragen.
 
 Nach Änderungen an `config.yaml` das Dashboard neu starten.
 
