@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KI-OS Dashboard — Flask Web UI für Self-Hosted Services
-Zeigt alle Services im Tailscale Mesh mit Health Checks an
+Zeigt alle konfigurierten Services mit Health Checks an
 """
 
 import os
@@ -10,8 +10,9 @@ import requests
 import threading
 import time
 from datetime import datetime
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, jsonify, request
 from pathlib import Path
+from urllib.parse import urlsplit
 
 app = Flask(__name__)
 
@@ -27,9 +28,22 @@ def load_config():
     with open(CONFIG_PATH, 'r') as f:
         return yaml.safe_load(f)
 
+# Platzhalter in config.yaml für den Rechner, auf dem das Dashboard läuft
+HOST_PLACEHOLDER = '{host}'
+
+def resolve_url(url, host):
+    """Ersetzt {host} in einer Service-URL"""
+    return url.replace(HOST_PLACEHOLDER, host)
+
+def request_host():
+    """Host, unter dem der Browser das Dashboard aufgerufen hat (ohne Port)"""
+    host = urlsplit(request.host_url).hostname or 'localhost'
+    return f'[{host}]' if ':' in host else host  # IPv6 braucht Klammern
+
 def check_service_health(service):
     """Prüft ob ein Service online ist"""
-    url = service.get('url', '')
+    # Services auf demselben Rechner werden direkt über localhost geprüft
+    url = resolve_url(service.get('url', ''), '127.0.0.1')
     health_endpoint = service.get('health_endpoint', '/api/health')
     
     # Skip file:// und terminal:// URLs
@@ -96,6 +110,7 @@ def health_check_loop():
 def index():
     """Dashboard Hauptseite"""
     config = load_config()
+    host = request_host()
     
     # Hole aktuellen Status
     with state_lock:
@@ -110,6 +125,7 @@ def index():
         
         # Füge Status hinzu
         service_with_status = service.copy()
+        service_with_status['url'] = resolve_url(service.get('url', ''), host)
         if service['name'] in current_state:
             service_with_status['status'] = current_state[service['name']]['status']
             service_with_status['last_check'] = current_state[service['name']]['last_check']
@@ -128,8 +144,13 @@ def index():
 @app.route('/api/status')
 def api_status():
     """API Endpoint für Service Status"""
+    host = request_host()
     with state_lock:
-        return jsonify(services_state)
+        state = {name: dict(s) for name, s in services_state.items()}
+    for s in state.values():
+        if 'url' in s:
+            s['url'] = resolve_url(s['url'], host)
+    return jsonify(state)
 
 @app.route('/api/refresh', methods=['POST'])
 def api_refresh():
