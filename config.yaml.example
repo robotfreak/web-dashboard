@@ -1,4 +1,4 @@
-# KI-OS Dashboard Konfiguration — BEISPIEL
+# Web Dashboard Konfiguration — BEISPIEL
 
 # Kopiere diese Datei nach config.yaml und passe sie an!
 # cp config.yaml.example config.yaml
@@ -7,7 +7,7 @@
 # Hier alle Services eintragen die im Dashboard angezeigt werden sollen
 #
 # {host} steht für den Rechner, auf dem das Dashboard läuft. Die Links zeigen dann
-# auf den Namen, unter dem das Dashboard geöffnet wurde (z. B. raspi500.local).
+# auf den Namen, unter dem das Dashboard geöffnet wurde (z. B. mein-server.local).
 # Die HTTPS-Ports (bisheriger Port + 10000) stellt der Caddy aus makerspace-verwaltung/https bereit.
 # Für Services auf anderen Rechnern deren Adresse eintragen, z. B. "http://drucker.local:80".
 
@@ -44,19 +44,19 @@ services:
     tags: ["vpn", "mesh"]
     
   - name: "GitHub Repo"
-    url: "https://github.com/robotfreak/ki-os"
+    url: "https://github.com/dein-name/dein-repo"
     icon: "github"
     category: "Infrastructure"
-    description: "KI-OS Git Repository"
+    description: "Git Repository des Projekts"
     tags: ["git", "code"]
 
   # ===== TOOLS =====
   - name: "Obsidian Vault"
-    url: "file:///home/pi/ki-os/vault"
+    url: "file:///pfad/zum/vault"
     icon: "obsidian"
     category: "Tools"
     description: "2nd Brain Obsidian Vault"
-    local_path: "/home/pi/ki-os/vault"
+    local_path: "/pfad/zum/vault"
     tags: ["obsidian", "notes"]
     
   - name: "Hermes CLI"
@@ -69,19 +69,19 @@ services:
 
   # ===== MONITORING =====
   - name: "Cockpit Web Console"
-    # Läuft auf dem VPS, nicht im lokalen Netz: nur über Tailscale erreichbar
-    url: "https://100.118.51.113:9090"
+    # Beispiel für einen Dienst auf einem anderen Rechner
+    url: "https://anderer-server.example:9090"
     icon: "cockpit"
     category: "Infrastructure"
-    description: "VPS System-Administration"
-    tailscale_ip: "100.118.51.113"
+    description: "System-Administration"
+    # tailscale_ip: "100.x.y.z"   # optional, wird unter dem Namen angezeigt
     tags: ["cockpit", "admin", "monitoring"]
 
-  - name: "Pi500 Status"
+  - name: "Systemstatus"
     url: "https://{host}:19100"
-    icon: "raspberry"
+    icon: "server"
     category: "Monitoring"
-    description: "Pi500 System Metrics"
+    description: "Node-Exporter Metriken"
     tags: ["monitoring", "node-exporter"]
 
 # ===== KATEGORIEN =====
@@ -96,8 +96,8 @@ categories:
 # ===== DASHBOARD EINSTELLUNGEN =====
 
 dashboard:
-  title: "Peter's Dashboard"
-  subtitle: "Peter's Self-Hosted Services"
+  title: "Mein Dashboard"
+  subtitle: "Meine Self-Hosted Services"
   refresh_interval: 60  # Sekunden für Health Checks
   theme: "dark"
   show_status: true

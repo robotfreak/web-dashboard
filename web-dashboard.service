@@ -1,3 +1,4 @@
+# Vorlage für /etc/systemd/system/web-dashboard.service, Installation siehe README.
 [Unit]
 Description=Web Dashboard — Self-Hosted Services Web UI
 Documentation=https://github.com/robotfreak/web-dashboard
@@ -5,15 +6,9 @@ After=network.target
 
 [Service]
 Type=simple
-User=pi
-Group=pi
-
-# ===== ANPASSEN: Pfade auf dein Projekt =====
-WorkingDirectory=/home/pi/ki-os/web-dashboard
-# WorkingDirectory=/path/to/dein/projekt/web-dashboard
-
-ExecStart=/home/pi/ki-os/web-dashboard/venv/bin/python app.py
-# ExecStart=/path/to/dein/projekt/web-dashboard/venv/bin/python app.py
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/venv/bin/python app.py
 
 Restart=always
 RestartSec=5
