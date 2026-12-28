@@ -68,7 +68,7 @@ http://localhost:8050
 ```yaml
 services:
   - name: "Service Name"
-    url: "http://ip:port"
+    url: "http://{host}:port"  # {host} = Rechner, auf dem das Dashboard läuft
     icon: "icon-name"
     category: "Projects"
     description: "Kurze Beschreibung"
@@ -89,6 +89,15 @@ dashboard:
   show_status: true
   show_tags: true
 ```
+
+### **Adressen der Services:**
+
+- **Gleicher Rechner:** `{host}` verwenden, z. B. `http://{host}:8080`. Die Links zeigen auf den
+  Namen, unter dem das Dashboard geöffnet wurde: Wer `http://raspi500.local:8050` aufruft, landet
+  bei `http://raspi500.local:8080`. Die Health Checks laufen über `127.0.0.1`.
+- **Anderer Rechner:** dessen Adresse fest eintragen, z. B. `http://drucker.local`.
+
+Nach Änderungen an `config.yaml` das Dashboard neu starten.
 
 ### **Verfügbare Icons:**
 
@@ -233,14 +242,15 @@ Das Dashboard prüft automatisch alle `http://` und `https://` Services:
 ### **Empfohlene Einstellungen:**
 
 1. **Nur im lokalen Netz** — Dashboard nicht öffentlich exponieren
-2. **Tailscale VPN** — Zugriff nur über VPN (z.B. `100.x.x.x:8050`)
+2. **Zugriff von unterwegs** — über ein VPN wie Tailscale statt Portfreigabe; `{host}` funktioniert auch dort
 3. **Firewall** — Port 8050 nur für vertrauenswürdige IPs freigeben
 4. **Keine sensiblen Daten** — Keine API-Keys oder Passwörter in config.yaml
 
-### **Beispiel: UFW Firewall (nur Tailscale):**
+### **Beispiel: UFW Firewall (nur lokales Netz):**
 
 ```bash
-sudo ufw allow from 100.0.0.0/8 to any port 8050
+# Subnetz an das eigene Netz anpassen
+sudo ufw allow from 192.168.0.0/16 to any port 8050
 sudo ufw deny 8050
 ```
 
