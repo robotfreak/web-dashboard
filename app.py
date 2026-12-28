@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KI-OS Dashboard — Flask Web UI für Self-Hosted Services
+Web Dashboard — Flask Web UI für Self-Hosted Services
 Zeigt alle konfigurierten Services mit Health Checks an
 """
 
@@ -174,7 +174,7 @@ def api_refresh():
 
 if __name__ == '__main__':
     # Start Health Check Thread
-    print("🚀 Starting KI-OS Dashboard...")
+    print("🚀 Starting Web Dashboard...")
     print("📊 Loading config from", CONFIG_PATH)
     
     # Port aus config oder Environment Variable

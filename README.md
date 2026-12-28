@@ -48,9 +48,7 @@ cp config.yaml.example config.yaml
 # Manuell (Development):
 python app.py
 
-# Oder mit Systemd (Production):
-sudo systemctl enable ki-os-dashboard.service
-sudo systemctl start ki-os-dashboard
+# Oder mit Systemd (Production), siehe Abschnitt "Systemd Service"
 ```
 
 ### **5. Öffnen im Browser:**
@@ -93,8 +91,8 @@ dashboard:
 ### **Adressen der Services:**
 
 - **Gleicher Rechner:** `{host}` verwenden, z. B. `https://{host}:18080`. Die Links zeigen auf den
-  Namen, unter dem das Dashboard geöffnet wurde: Wer `https://raspi500.local` aufruft, landet
-  bei `https://raspi500.local:18080`. Die Health Checks laufen über `127.0.0.1`.
+  Namen, unter dem das Dashboard geöffnet wurde: Wer `https://mein-server.local` aufruft, landet
+  bei `https://mein-server.local:18080`. Die Health Checks laufen über `127.0.0.1`.
 - **Anderer Rechner:** dessen Adresse fest eintragen, z. B. `http://drucker.local`.
 
 - **HTTPS:** Das Dashboard selbst spricht nur HTTP auf Port 8050. Für HTTPS steht ein Caddy davor, siehe
@@ -125,42 +123,16 @@ Nach Änderungen an `config.yaml` das Dashboard neu starten.
 
 ## 🔧 SYSTEMD SERVICE
 
-### **Installation:**
+`web-dashboard.service` ist eine Vorlage. Der erste Befehl setzt den eigenen Benutzer und den aktuellen Ordner ein,
+also im Ordner des Dashboards ausführen:
 
 ```bash
-# Service-Datei anpassen (Pfade!)
-sudo nano /etc/systemd/system/ki-os-dashboard.service
-
-# Inhalt anpassen:
-# - WorkingDirectory auf deinen Pfad setzen
-# - User anpassen (pi oder dein User)
-
-# Service installieren:
+sed "s|@USER@|$USER|; s|@DIR@|$PWD|" web-dashboard.service | sudo tee /etc/systemd/system/web-dashboard.service
 sudo systemctl daemon-reload
-sudo systemctl enable ki-os-dashboard
-sudo systemctl start ki-os-dashboard
+sudo systemctl enable --now web-dashboard
 
 # Status prüfen:
-systemctl status ki-os-dashboard
-```
-
-### **Service-Template (`ki-os-dashboard.service`):**
-
-```ini
-[Unit]
-Description=KI-OS Dashboard
-After=network.target
-
-[Service]
-Type=simple
-User=pi
-WorkingDirectory=/home/pi/ki-os-dashboard
-ExecStart=/home/pi/ki-os-dashboard/venv/bin/python app.py
-Restart=always
-RestartSec=5
-
-[Install]
-WantedBy=default.target
+systemctl status web-dashboard
 ```
 
 ---
@@ -274,7 +246,7 @@ requests==2.31.0
 ### **Projektstruktur:**
 
 ```
-ki-os-dashboard/
+web-dashboard/
 ├── app.py                  # Flask App (Kern-Logik)
 ├── config.yaml.example     # Konfigurations-Vorlage
 ├── config.yaml             # Projekt-spezifische Config (nicht committen!)
